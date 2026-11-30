@@ -1,0 +1,18 @@
+{
+  "startPosition": { "x": 1, "y": 2 },
+  "targetPosition": { "x": 8, "y": 2 },
+  "initialEnergy": 100,
+  "initialOxygen": 100,
+  "events": [
+    {
+      "triggerSecond": 4,
+      "type": "SOLAR_GUST",
+      "description": "Solar gust pushes Kestrel-7 one tile down."
+    },
+    {
+      "triggerSecond": 8,
+      "type": "POWER_SURGE",
+      "description": "Power surge drains 12 additional energy."
+    }
+  ]
+}

@@ -18,9 +18,9 @@ Java-Swing-Flugsimulator für kurze Versorgungsflüge der Forschungsstation **Ke
 - `src/model` – Gekapselter Missionszustand, Position, Ereignisse und Protokolleinträge
 - `src/service` – Tick-Logik, Ressourcenverbrauch, Bewegung, Notreserve, Andocken und Abbruchbedingungen
 - `src/ui` – Cockpit-`JFrame`, Flugkarten-`JPanel` (10×6) und Berichts-`JFrame`
-- `src/persistence` – Laden/Validieren von `mission.json` und Export von `flight-report.txt` (UTF-8)
+- `src/persistence` – Laden/Validieren von `config/mission.json` und Export von `flight-report.txt` (UTF-8)
 - `resources` – Raumschiff-PNG (mit sichtbarem Platzhalter als Fallback bei fehlendem Bild)
-- `config` – Missionskonfiguration (`mission.json`)
+- `config` – Missionskonfiguration (`config/mission.json`)
 - `reports` – Erzeugte TXT-Flugberichte (`flight-report.txt`)
 - `docs` – Rückfragen/Annahmen, Anforderungen, UML-Diagramme, Pseudocode, GUI-Skizzen und Abnahmetests
 

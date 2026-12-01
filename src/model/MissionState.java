@@ -1,5 +1,6 @@
 package model;
 
+import model.Position;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

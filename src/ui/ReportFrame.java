@@ -1,42 +1,97 @@
 package ui;
 
 import model.FlightLog;
+import persistence.ReportExporter;
 
 import javax.swing.*;
 import java.awt.*;
 
-//Diese Fenster ist 2Fenster neben dem Cockpit & zeigt den letzten Status & das ganze Log.
-//Vererbung
 public class ReportFrame extends JFrame {
 
-    private JLabel statusLable;
-    private JTextArea logArea;
+    private final JLabel statusLabel;
+    private final JTextArea logArea;
+    private final ReportExporter exporter = new ReportExporter();
 
-    public ReportFrame(){
+    private String currentStatus = "READY";
+    private int currentSeconds = 0;
+    private String currentPosition = "(1, 2)";
+    private int currentEnergy = 100;
+    private int currentOxygen = 100;
+    private FlightLog currentLog = new FlightLog();
+
+    public ReportFrame() {
         setTitle("Flight Report");
-        setSize(400,400);
-        setLayout(new BorderLayout());
+        setSize(520, 420);
+        setLayout(new BorderLayout(8, 8));
 
-        //oben:aktuelle status der mission
-        statusLable = new JLabel("Status: RUNNING | Zeit: 0 | Position: (1,2) | Energie: 100 | Sauerstoff: 100");
-        add(statusLable, BorderLayout.NORTH);
+        statusLabel = new JLabel(formatStatusLine());
+        statusLabel.setBorder(BorderFactory.createEmptyBorder(8, 10, 4, 10));
+        add(statusLabel, BorderLayout.NORTH);
 
-        //Alle log einträge in der Mitte
         logArea = new JTextArea();
         logArea.setEditable(false);
         add(new JScrollPane(logArea), BorderLayout.CENTER);
 
-    //cockpit bleibt auf aber nur diese fenster schließen
-    setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+        JButton exportButton = new JButton("Export TXT Report");
+        exportButton.addActionListener(e -> exportReport());
+
+        JPanel bottomPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+        bottomPanel.add(exportButton);
+        add(bottomPanel, BorderLayout.SOUTH);
+
+        setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
     }
 
-    //status & log aktuaisieren(von paket1&4 aufgerufen)
-    public void updateReport(String status, int zeit, String position, int energie, int sauerstoff, FlightLog log){
+    public void updateReport(String status, int elapsedSeconds, String position,
+                             int energy, int oxygen, FlightLog log) {
+        this.currentStatus = status;
+        this.currentSeconds = elapsedSeconds;
+        this.currentPosition = position;
+        this.currentEnergy = energy;
+        this.currentOxygen = oxygen;
+        this.currentLog = log != null ? log : new FlightLog();
 
-        statusLable.setText("Status: " +status+ "|Zeit: " +zeit+ "|Position: " +position+ "|Energie: " +energie+ "|Sauerstoff: " + sauerstoff);
+        statusLabel.setText(formatStatusLine());
 
         logArea.setText("");
-        for (String eintrag : log.getEintraege()){
-        logArea.append(eintrag+ "\n");}
+        for (String entry : this.currentLog.getEintraege()) {
+            logArea.append(entry + "\n");
+        }
+    }
+
+    private void exportReport() {
+        String targetFile = "reports/flight-report.txt";
+        boolean ok = exporter.exportToTxt(
+                targetFile,
+                currentStatus,
+                currentSeconds,
+                currentPosition,
+                currentEnergy,
+                currentOxygen,
+                currentLog
+        );
+        if (ok) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Report exported to " + targetFile,
+                    "Export Successful",
+                    JOptionPane.INFORMATION_MESSAGE
+            );
+        } else {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Failed to export flight report.",
+                    "Export Error",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
+    private String formatStatusLine() {
+        return "Status: " + currentStatus
+                + " | Time: " + currentSeconds + "s"
+                + " | Position: " + currentPosition
+                + " | Energy: " + currentEnergy
+                + " | Oxygen: " + currentOxygen;
     }
 }

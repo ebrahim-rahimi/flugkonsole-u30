@@ -1,7 +1,6 @@
 package service;
 
 import model.Direction;
-import model.FlightEvent;
 import model.LogEntry;
 import model.MissionState;
 import model.MissionStatus;
@@ -9,9 +8,15 @@ import model.Position;
 
 public class MissionService {
     private final MissionState state;
+    private final EventProcessor eventProcessor;
 
     public MissionService(MissionState state) {
+        this(state, new EventProcessor());
+    }
+
+    public MissionService(MissionState state, EventProcessor eventProcessor) {
         this.state = state;
+        this.eventProcessor = eventProcessor;
     }
 
     public MissionState getState() {
@@ -48,20 +53,20 @@ public class MissionService {
             return;
         }
 
-        // Step 1: Advance mission time and apply per-second base consumption
+        // 1. Advance clock and apply base resource consumption
         state.setElapsedSeconds(state.getElapsedSeconds() + 1);
         state.setEnergy(state.getEnergy() - 2);
         state.setOxygen(state.getOxygen() - 3);
 
-        // Step 2: Check failure right after base consumption
+        // 2. Check failure right after base consumption
         if (checkAndHandleFailure()) {
             return;
         }
 
-        // Step 3: Process due events for current elapsed second
-        processEventsForCurrentSecond();
+        // 3. Process scheduled events via EventProcessor
+        eventProcessor.processDueEvents(state);
 
-        // Step 4: Check failure again after event effects
+        // 4. Check failure again after event effects
         checkAndHandleFailure();
     }
 
@@ -116,27 +121,6 @@ public class MissionService {
                 && p.getY() >= 0 && p.getY() < MissionState.GRID_ROWS;
     }
 
-    private void processEventsForCurrentSecond() {
-        int currentSecond = state.getElapsedSeconds();
-        for (FlightEvent event : state.getScheduledEvents()) {
-            if (event != null && !event.isTriggered() && event.getTriggerSecond() == currentSecond) {
-                event.setTriggered(true);
-                if ("SOLAR_GUST".equalsIgnoreCase(event.getType())) {
-                    Position drifted = state.getCurrentPosition().translate(0, 1);
-                    if (isWithinBounds(drifted)) {
-                        state.setCurrentPosition(drifted);
-                    }
-                    log("EVENT", "Solar gust! Ship drifted to " + state.getCurrentPosition());
-                } else if ("POWER_SURGE".equalsIgnoreCase(event.getType())) {
-                    state.setEnergy(state.getEnergy() - 12);
-                    log("WARNING", "Power surge! Lost 12 extra energy.");
-                } else {
-                    log("EVENT", event.getDescription());
-                }
-            }
-        }
-    }
-
     private boolean checkAndHandleFailure() {
         if (state.getEnergy() <= 0 || state.getOxygen() <= 0) {
             state.setStatus(MissionStatus.FAILED);
@@ -153,6 +137,9 @@ public class MissionService {
     }
 
     private void log(String category, String message) {
-        state.addLogEntry(new LogEntry(state.getElapsedSeconds(), category, message));
+        String formatted = (category != null && !category.isBlank())
+                ? "[" + category + "] " + message
+                : message;
+        state.addLogEntry(new LogEntry(state.getElapsedSeconds(), formatted));
     }
 }

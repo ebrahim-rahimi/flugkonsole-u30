@@ -1,31 +1,27 @@
 Flight Report
-Status: RUNNING
-Time: 28s
+Status: SUCCESS
+Time: 26s
 End Position: (8, 2)
-Energy: 19
-Oxygen: 36
+Energy: 12
+Oxygen: 22
 
 Events:
 Zeit0: T+0s | [SYSTEM] Mission started.
-Zeit0: T+2s | [COMMAND] Moved UP to (1, 1)
-Zeit0: T+3s | [COMMAND] Moved UP to (1, 0)
-Zeit0: T+4s | Solar gust pushes Kestrel-7 one tile down. Result: ship drifted from (1, 0) to (1, 1).
-Zeit0: T+8s | WARNING: Power surge drains 12 additional energy. Energy decreased by 12 (80 -> 68).
-Zeit0: T+8s | [COMMAND] Moved UP to (1, 0)
-Zeit0: T+8s | [WARNING] Move rejected: grid boundary reached.
-Zeit0: T+10s | [COMMAND] Moved RIGHT to (2, 0)
-Zeit0: T+11s | [COMMAND] Moved RIGHT to (3, 0)
-Zeit0: T+13s | [SYSTEM] Emergency reserve used (+15 Energy, +20 Oxygen).
-Zeit0: T+14s | [WARNING] Docking denied: Kestrel-7 is not on the docking zone.
-Zeit0: T+15s | [WARNING] Docking denied: Kestrel-7 is not on the docking zone.
-Zeit0: T+16s | [WARNING] Docking denied: Kestrel-7 is not on the docking zone.
-Zeit0: T+16s | [WARNING] Docking denied: Kestrel-7 is not on the docking zone.
-Zeit0: T+18s | [COMMAND] Moved RIGHT to (4, 0)
-Zeit0: T+18s | [COMMAND] Moved RIGHT to (5, 0)
-Zeit0: T+18s | [COMMAND] Moved RIGHT to (6, 0)
-Zeit0: T+18s | [COMMAND] Moved RIGHT to (7, 0)
-Zeit0: T+19s | [COMMAND] Moved RIGHT to (8, 0)
-Zeit0: T+19s | [COMMAND] Moved RIGHT to (9, 0)
-Zeit0: T+20s | [COMMAND] Moved LEFT to (8, 0)
-Zeit0: T+21s | [COMMAND] Moved DOWN to (8, 1)
-Zeit0: T+22s | [COMMAND] Moved DOWN to (8, 2)
+Zeit0: T+2s | [COMMAND] Moved RIGHT to (2, 2)
+Zeit0: T+2s | [COMMAND] Moved RIGHT to (3, 2)
+Zeit0: T+4s | Solar gust pushes Kestrel-7 one tile down. Result: ship drifted from (3, 2) to (3, 3).
+Zeit0: T+5s | [COMMAND] Moved RIGHT to (4, 3)
+Zeit0: T+6s | [COMMAND] Moved UP to (4, 2)
+Zeit0: T+8s | WARNING: Power surge drains 12 additional energy. Energy decreased by 12 (76 -> 64).
+Zeit0: T+8s | [COMMAND] Moved RIGHT to (5, 2)
+Zeit0: T+10s | [COMMAND] Moved RIGHT to (6, 2)
+Zeit0: T+11s | [COMMAND] Moved RIGHT to (7, 2)
+Zeit0: T+12s | [COMMAND] Moved RIGHT to (8, 2)
+Zeit0: T+16s | [SYSTEM] Mission paused.
+Zeit0: T+16s | [SYSTEM] Mission resumed.
+Zeit0: T+17s | [COMMAND] Moved RIGHT to (9, 2)
+Zeit0: T+19s | [WARNING] Move rejected: grid boundary reached.
+Zeit0: T+21s | [COMMAND] Moved LEFT to (8, 2)
+Zeit0: T+23s | [COMMAND] Moved UP to (8, 1)
+Zeit0: T+25s | [COMMAND] Moved DOWN to (8, 2)
+Zeit0: T+26s | [SYSTEM] Docking successful at (8, 2).

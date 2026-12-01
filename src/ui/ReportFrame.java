@@ -1,4 +1,6 @@
-package model;
+package ui;
+
+import model.FlightLog;
 
 import javax.swing.*;
 import java.awt.*;

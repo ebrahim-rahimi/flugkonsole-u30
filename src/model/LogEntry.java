@@ -1,22 +1,23 @@
 package model;
 
-public class LogEntry {
-    private final int missionSecond;
-    private final String category;
+/** A timestamped line in the mission log, shared with the report package. */
+public final class LogEntry {
+    private final int elapsedSeconds;
     private final String message;
 
-    public LogEntry(int missionSecond, String category, String message) {
-        this.missionSecond = missionSecond;
-        this.category = category;
+    public LogEntry(int elapsedSeconds, String message) {
+        if (elapsedSeconds < 0) {
+            throw new IllegalArgumentException("Elapsed seconds must not be negative.");
+        }
+        if (message == null || message.isBlank()) {
+            throw new IllegalArgumentException("Log message must not be blank.");
+        }
+        this.elapsedSeconds = elapsedSeconds;
         this.message = message;
     }
 
-    public int getMissionSecond() {
-        return missionSecond;
-    }
-
-    public String getCategory() {
-        return category;
+    public int getElapsedSeconds() {
+        return elapsedSeconds;
     }
 
     public String getMessage() {
@@ -25,6 +26,6 @@ public class LogEntry {
 
     @Override
     public String toString() {
-        return String.format("[%03ds] [%s] %s", missionSecond, category, message);
+        return "T+" + elapsedSeconds + "s | " + message;
     }
 }

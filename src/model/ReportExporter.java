@@ -1,30 +1,48 @@
 package model;
 
-import java.io.FileWriter;
+import java.io.BufferedWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
-//Diese klasse exportiert den bericht als txt datei
 public class ReportExporter {
 
-    public void exportToTxt (String dateiName, String status, int zeit, String position, int energie, int sauerstoff, FlightLog log)
-    { try (FileWriter writer = new FileWriter(dateiName)){
+    public boolean exportToTxt(String fileName, String status, int elapsedSeconds,
+                               String position, int energy, int oxygen, FlightLog log) {
+        Path outputPath = Path.of(fileName);
+        try {
+            if (outputPath.getParent() != null) {
+                Files.createDirectories(outputPath.getParent());
+            }
+            try (BufferedWriter writer = Files.newBufferedWriter(outputPath, StandardCharsets.UTF_8)) {
+                writer.write("Flight Report");
+                writer.newLine();
+                writer.write("Status: " + status);
+                writer.newLine();
+                writer.write("Time: " + elapsedSeconds + "s");
+                writer.newLine();
+                writer.write("End Position: " + position);
+                writer.newLine();
+                writer.write("Energy: " + energy);
+                writer.newLine();
+                writer.write("Oxygen: " + oxygen);
+                writer.newLine();
+                writer.newLine();
+                writer.write("Events:");
+                writer.newLine();
 
-        writer.write ("Flight Report\n");
-        writer.write ("Status: " +status+ "\n");
-        writer.write ("Zeit: " +zeit+ "\n");
-        writer.write ("Endposition: " +position+ "\n");
-        writer.write ("Energie: " +energie+ "\n");
-        writer.write ("Sauerstoff: " +sauerstoff+ "\n");
-        writer.write ("\nErreignisse: \n");
-
-        //Alle log einträge in die datei schreiben
-        for (String eintrag: log.getEintraege()){writer.write (eintrag+ "\n");}
-
-        System.out.println("TXT-Export fertig: " +dateiName);}
-
-    //Fehler beim schreiben zeigen
-    catch (IOException e){
-
-        System.out.println("Fehler beim Export: "+ e.getMessage());}
+                if (log != null) {
+                    for (String entry : log.getEintraege()) {
+                        writer.write(entry);
+                        writer.newLine();
+                    }
+                }
+            }
+            return true;
+        } catch (IOException e) {
+            System.err.println("Error exporting TXT report: " + e.getMessage());
+            return false;
+        }
     }
 }

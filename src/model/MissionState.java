@@ -1,6 +1,5 @@
 package model;
 
-import javax.swing.text.Position;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;

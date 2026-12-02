@@ -116,7 +116,7 @@ public final class CockpitScene extends JPanel {
 
     private static BufferedImage loadCockpit() {
         try (var stream = CockpitScene.class
-                .getResourceAsStream("/resources/cockpit.png")) {
+                .getResourceAsStream("/cockpit.png")) {
 
             if (stream == null) {
                 System.out.println("Cockpit image NOT FOUND on classpath");

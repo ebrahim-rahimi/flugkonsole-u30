@@ -1,31 +1,9 @@
 Flight Report
 Status: RUNNING
-Time: 28s
-End Position: (8, 2)
-Energy: 19
-Oxygen: 36
+Time: 10s
+End Position: (1,2)
+Energy: 100
+Oxygen: 90
 
 Events:
-Zeit0: T+0s | [SYSTEM] Mission started.
-Zeit0: T+2s | [COMMAND] Moved UP to (1, 1)
-Zeit0: T+3s | [COMMAND] Moved UP to (1, 0)
-Zeit0: T+4s | Solar gust pushes Kestrel-7 one tile down. Result: ship drifted from (1, 0) to (1, 1).
-Zeit0: T+8s | WARNING: Power surge drains 12 additional energy. Energy decreased by 12 (80 -> 68).
-Zeit0: T+8s | [COMMAND] Moved UP to (1, 0)
-Zeit0: T+8s | [WARNING] Move rejected: grid boundary reached.
-Zeit0: T+10s | [COMMAND] Moved RIGHT to (2, 0)
-Zeit0: T+11s | [COMMAND] Moved RIGHT to (3, 0)
-Zeit0: T+13s | [SYSTEM] Emergency reserve used (+15 Energy, +20 Oxygen).
-Zeit0: T+14s | [WARNING] Docking denied: Kestrel-7 is not on the docking zone.
-Zeit0: T+15s | [WARNING] Docking denied: Kestrel-7 is not on the docking zone.
-Zeit0: T+16s | [WARNING] Docking denied: Kestrel-7 is not on the docking zone.
-Zeit0: T+16s | [WARNING] Docking denied: Kestrel-7 is not on the docking zone.
-Zeit0: T+18s | [COMMAND] Moved RIGHT to (4, 0)
-Zeit0: T+18s | [COMMAND] Moved RIGHT to (5, 0)
-Zeit0: T+18s | [COMMAND] Moved RIGHT to (6, 0)
-Zeit0: T+18s | [COMMAND] Moved RIGHT to (7, 0)
-Zeit0: T+19s | [COMMAND] Moved RIGHT to (8, 0)
-Zeit0: T+19s | [COMMAND] Moved RIGHT to (9, 0)
-Zeit0: T+20s | [COMMAND] Moved LEFT to (8, 0)
-Zeit0: T+21s | [COMMAND] Moved DOWN to (8, 1)
-Zeit0: T+22s | [COMMAND] Moved DOWN to (8, 2)
+Zeit10: Testflug: Berlin -> Muenchen

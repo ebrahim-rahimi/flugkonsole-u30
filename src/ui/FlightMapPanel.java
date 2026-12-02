@@ -7,7 +7,6 @@ import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
 
-
 public class FlightMapPanel extends JPanel {
 
     public static final int COLS = 10; // x: 0..9
@@ -19,11 +18,13 @@ public class FlightMapPanel extends JPanel {
     private int dockY = 2;
 
     private BufferedImage shipImage;
+    private BufferedImage spaceMapImage;
 
     public FlightMapPanel() {
         setPreferredSize(new Dimension(700, 420));
         setBackground(new Color(20, 28, 38));
         loadShipImage("/kestrel7.png");
+        loadSpaceMapImage("/space_map.png");
     }
 
     /**
@@ -39,6 +40,22 @@ public class FlightMapPanel extends JPanel {
             }
         } catch (IOException e) {
             System.err.println("Error loading ship PNG: " + e.getMessage());
+        }
+    }
+
+    /**
+     * Loads the space map background image from the classpath resources.
+     * Falls back to a solid dark space color if the image cannot be loaded.
+     */
+    private void loadSpaceMapImage(String resourcePath) {
+        try (InputStream is = getClass().getResourceAsStream(resourcePath)) {
+            if (is != null) {
+                spaceMapImage = ImageIO.read(is);
+            } else {
+                System.err.println("Warning: Space map image not found at " + resourcePath + ". Using solid background.");
+            }
+        } catch (IOException e) {
+            System.err.println("Error loading space map image: " + e.getMessage());
         }
     }
 
@@ -72,15 +89,25 @@ public class FlightMapPanel extends JPanel {
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
 
         int margin = 30;
-        int gridWidth = getWidth() - 2 * margin;
-        int gridHeight = getHeight() - 2 * margin;
+        int gridWidth = Math.max(10, getWidth() - 2 * margin);
+        int gridHeight = Math.max(10, getHeight() - 2 * margin);
         int cellW = gridWidth / COLS;
         int cellH = gridHeight / ROWS;
+        int drawW = cellW * COLS;
+        int drawH = cellH * ROWS;
+
+        // Draw space map background inside the 10x6 grid area
+        if (spaceMapImage != null) {
+            g2.drawImage(spaceMapImage, margin, margin, drawW, drawH, null);
+            g2.setColor(new Color(10, 16, 28, 115));
+            g2.fillRect(margin, margin, drawW, drawH);
+        }
 
         // Draw column (0..9) and row (0..5) axis labels
-        g2.setColor(new Color(160, 175, 190));
+        g2.setColor(new Color(200, 215, 230));
         g2.setFont(new Font("SansSerif", Font.BOLD, 12));
         for (int col = 0; col < COLS; col++) {
             int labelX = margin + col * cellW + cellW / 2 - 4;
@@ -94,7 +121,7 @@ public class FlightMapPanel extends JPanel {
         // Highlight the target docking zone
         int dockPixelX = margin + dockX * cellW;
         int dockPixelY = margin + dockY * cellH;
-        g2.setColor(new Color(34, 197, 94, 70));
+        g2.setColor(new Color(34, 197, 94, 85));
         g2.fillRect(dockPixelX, dockPixelY, cellW, cellH);
         g2.setColor(new Color(34, 197, 94));
         g2.setStroke(new BasicStroke(2.5f));
@@ -103,7 +130,7 @@ public class FlightMapPanel extends JPanel {
         g2.drawString("DOCK", dockPixelX + cellW / 2 - 15, dockPixelY + cellH - 6);
 
         // Draw grid lines
-        g2.setColor(new Color(55, 70, 88));
+        g2.setColor(new Color(120, 165, 205, 110));
         g2.setStroke(new BasicStroke(1.0f));
         for (int row = 0; row < ROWS; row++) {
             for (int col = 0; col < COLS; col++) {

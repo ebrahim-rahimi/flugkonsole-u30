@@ -1,9 +1,27 @@
 Flight Report
-Status: RUNNING
-Time: 10s
-End Position: (1,2)
-Energy: 100
-Oxygen: 90
+Status: SUCCESS
+Time: 26s
+End Position: (8, 2)
+Energy: 12
+Oxygen: 22
 
 Events:
-Zeit10: Testflug: Berlin -> Muenchen
+Zeit0: T+0s | [SYSTEM] Mission started.
+Zeit0: T+2s | [COMMAND] Moved RIGHT to (2, 2)
+Zeit0: T+2s | [COMMAND] Moved RIGHT to (3, 2)
+Zeit0: T+4s | Solar gust pushes Kestrel-7 one tile down. Result: ship drifted from (3, 2) to (3, 3).
+Zeit0: T+5s | [COMMAND] Moved RIGHT to (4, 3)
+Zeit0: T+6s | [COMMAND] Moved UP to (4, 2)
+Zeit0: T+8s | WARNING: Power surge drains 12 additional energy. Energy decreased by 12 (76 -> 64).
+Zeit0: T+8s | [COMMAND] Moved RIGHT to (5, 2)
+Zeit0: T+10s | [COMMAND] Moved RIGHT to (6, 2)
+Zeit0: T+11s | [COMMAND] Moved RIGHT to (7, 2)
+Zeit0: T+12s | [COMMAND] Moved RIGHT to (8, 2)
+Zeit0: T+16s | [SYSTEM] Mission paused.
+Zeit0: T+16s | [SYSTEM] Mission resumed.
+Zeit0: T+17s | [COMMAND] Moved RIGHT to (9, 2)
+Zeit0: T+19s | [WARNING] Move rejected: grid boundary reached.
+Zeit0: T+21s | [COMMAND] Moved LEFT to (8, 2)
+Zeit0: T+23s | [COMMAND] Moved UP to (8, 1)
+Zeit0: T+25s | [COMMAND] Moved DOWN to (8, 2)
+Zeit0: T+26s | [SYSTEM] Docking successful at (8, 2).

@@ -1,0 +1,9 @@
+Flight Report
+Status: RUNNING
+Time: 10s
+End Position: (1,2)
+Energy: 100
+Oxygen: 90
+
+Events:
+Zeit10: Testflug: Berlin -> Muenchen

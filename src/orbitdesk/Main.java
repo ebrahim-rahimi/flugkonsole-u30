@@ -1,7 +1,6 @@
 package orbitdesk;
 
 import model.FlightLog;
-import model.LogEntry;
 import model.MissionConfig;
 import model.MissionState;
 import ui.ReportFrame;

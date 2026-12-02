@@ -1,5 +1,7 @@
 package model;
 
+import ui.ReportFrame;
+
 public class TestReport {
     public static void main(String[] args){
 

@@ -106,16 +106,22 @@ public class FlightMapPanel extends JPanel {
             g2.fillRect(margin, margin, drawW, drawH);
         }
 
-        // Draw column (0..9) and row (0..5) axis labels
+        // Draw column (0..9) and row (0..5) axis labels centered using FontMetrics
         g2.setColor(new Color(200, 215, 230));
         g2.setFont(new Font("SansSerif", Font.BOLD, 12));
+        FontMetrics axisFm = g2.getFontMetrics();
+        int axisBaselineOffset = (axisFm.getAscent() - axisFm.getDescent()) / 2;
+
         for (int col = 0; col < COLS; col++) {
-            int labelX = margin + col * cellW + cellW / 2 - 4;
-            g2.drawString(String.valueOf(col), labelX, margin - 10);
+            String colText = String.valueOf(col);
+            int labelX = margin + col * cellW + (cellW - axisFm.stringWidth(colText)) / 2;
+            g2.drawString(colText, labelX, margin - 10);
         }
         for (int row = 0; row < ROWS; row++) {
-            int labelY = margin + row * cellH + cellH / 2 + 5;
-            g2.drawString(String.valueOf(row), margin - 18, labelY);
+            String rowText = String.valueOf(row);
+            int labelX = margin - 12 - axisFm.stringWidth(rowText);
+            int labelY = margin + row * cellH + cellH / 2 + axisBaselineOffset;
+            g2.drawString(rowText, labelX, labelY);
         }
 
         // Highlight the target docking zone
@@ -126,8 +132,12 @@ public class FlightMapPanel extends JPanel {
         g2.setColor(new Color(34, 197, 94));
         g2.setStroke(new BasicStroke(2.5f));
         g2.drawRect(dockPixelX + 2, dockPixelY + 2, cellW - 4, cellH - 4);
+
         g2.setFont(new Font("SansSerif", Font.BOLD, 10));
-        g2.drawString("DOCK", dockPixelX + cellW / 2 - 15, dockPixelY + cellH - 6);
+        FontMetrics dockFm = g2.getFontMetrics();
+        String dockLabel = "DOCK";
+        int dockLabelX = dockPixelX + (cellW - dockFm.stringWidth(dockLabel)) / 2;
+        g2.drawString(dockLabel, dockLabelX, dockPixelY + cellH - 6);
 
         // Draw grid lines
         g2.setColor(new Color(120, 165, 205, 110));

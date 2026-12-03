@@ -1,22 +1,8 @@
 Flight Report
-Status: SUCCESS
-Time: 11s
-End Position: (8, 2)
-Energy: 46
-Oxygen: 67
+Status: READY
+Time: 0s
+End Position: (1, 2)
+Energy: 100
+Oxygen: 100
 
 Events:
-Zeit0: T+0s | [SYSTEM] Mission started.
-Zeit0: T+1s | [COMMAND] Moved UP to (1, 1)
-Zeit0: T+2s | [COMMAND] Moved DOWN to (1, 2)
-Zeit0: T+3s | [COMMAND] Moved RIGHT to (2, 2)
-Zeit0: T+3s | [COMMAND] Moved RIGHT to (3, 2)
-Zeit0: T+4s | Solar gust pushes Kestrel-7 one tile down. Result: ship drifted from (3, 2) to (3, 3).
-Zeit0: T+4s | [COMMAND] Moved RIGHT to (4, 3)
-Zeit0: T+4s | [COMMAND] Moved RIGHT to (5, 3)
-Zeit0: T+5s | [COMMAND] Moved RIGHT to (6, 3)
-Zeit0: T+6s | [COMMAND] Moved UP to (6, 2)
-Zeit0: T+7s | [COMMAND] Moved RIGHT to (7, 2)
-Zeit0: T+8s | WARNING: Power surge drains 12 additional energy. Energy decreased by 12 (66 -> 54).
-Zeit0: T+8s | [COMMAND] Moved RIGHT to (8, 2)
-Zeit0: T+11s | [SYSTEM] Docking successful at (8, 2).

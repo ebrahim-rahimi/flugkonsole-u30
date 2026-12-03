@@ -3,6 +3,7 @@ package orbitdesk;
 import model.FlightLog;
 import model.MissionConfig;
 import model.MissionState;
+import ui.CockpitFrame;
 import ui.ReportFrame;
 import persistence.MissionConfigLoader;
 import service.MissionService;

@@ -1,8 +1,29 @@
 Flight Report
-Status: READY
-Time: 0s
-End Position: (1, 2)
-Energy: 100
-Oxygen: 100
+Status: SUCCESS
+Time: 23s
+End Position: (8, 2)
+Energy: 31
+Oxygen: 51
 
 Events:
+Zeit0: T+0s | [SYSTEM] Mission reset. Ready for launch.
+Zeit0: T+0s | [SYSTEM] Mission started.
+Zeit0: T+1s | [COMMAND] Moved DOWN to (1, 3)
+Zeit0: T+2s | [COMMAND] Moved DOWN to (1, 4)
+Zeit0: T+2s | [COMMAND] Moved DOWN to (1, 5)
+Zeit0: T+3s | [WARNING] Move rejected: grid boundary reached.
+Zeit0: T+4s | Solar gust pushes Kestrel-7 one tile down. Result: ship remained at the lower map edge (1, 5).
+Zeit0: T+8s | WARNING: Power surge drains 12 additional energy. Energy decreased by 12 (78 -> 66).
+Zeit0: T+8s | [COMMAND] Moved UP to (1, 4)
+Zeit0: T+10s | [COMMAND] Moved UP to (1, 3)
+Zeit0: T+10s | [COMMAND] Moved UP to (1, 2)
+Zeit0: T+11s | [SYSTEM] Emergency reserve used (+15 Energy, +20 Oxygen).
+Zeit0: T+16s | [WARNING] Docking denied: Kestrel-7 is not on the docking zone.
+Zeit0: T+18s | [COMMAND] Moved RIGHT to (2, 2)
+Zeit0: T+18s | [COMMAND] Moved RIGHT to (3, 2)
+Zeit0: T+19s | [COMMAND] Moved RIGHT to (4, 2)
+Zeit0: T+19s | [COMMAND] Moved RIGHT to (5, 2)
+Zeit0: T+19s | [COMMAND] Moved RIGHT to (6, 2)
+Zeit0: T+19s | [COMMAND] Moved RIGHT to (7, 2)
+Zeit0: T+20s | [COMMAND] Moved RIGHT to (8, 2)
+Zeit0: T+23s | [SYSTEM] Docking successful at (8, 2).

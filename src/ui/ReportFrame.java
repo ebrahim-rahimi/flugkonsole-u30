@@ -1,7 +1,7 @@
 package ui;
 
 import model.FlightLog;
-import model.ReportExporter;
+import persistence.ReportExporter;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;

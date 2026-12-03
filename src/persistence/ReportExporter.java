@@ -1,4 +1,6 @@
-package model;
+package persistence;
+
+import model.FlightLog;
 
 import java.io.BufferedWriter;
 import java.io.IOException;

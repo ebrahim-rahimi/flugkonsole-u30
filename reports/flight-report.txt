@@ -4,7 +4,6 @@ Time: 13s
 End Position: (8, 2)
 Energy: 46
 Oxygen: 61
-
 Events:
 Zeit0: T+0s | [SYSTEM] Mission reset. Ready for launch.
 Zeit0: T+0s | [SYSTEM] Mission started.

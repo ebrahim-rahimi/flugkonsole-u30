@@ -3,7 +3,6 @@ package ui;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
-import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.io.InputStream;
@@ -12,6 +11,8 @@ public class FlightMapPanel extends JPanel {
 
     public static final int COLS = 10; // x: 0..9
     public static final int ROWS = 6;  // y: 0..5
+
+    private static final String ROCKET_EMOJI = "\uD836\uDE80"; // 🚀
 
     private int shipX = 1;
     private int shipY = 2;
@@ -30,14 +31,14 @@ public class FlightMapPanel extends JPanel {
 
     /**
      * Loads the spacecraft PNG from the classpath resources.
-     * Falls back to a geometric rocket shape if the image cannot be loaded.
+     * Falls back to a large centered rocket emoji if the image cannot be loaded.
      */
     private void loadShipImage(String resourcePath) {
         try (InputStream is = getClass().getResourceAsStream(resourcePath)) {
             if (is != null) {
                 shipImage = ImageIO.read(is);
             } else {
-                System.err.println("Warning: Ship PNG not found at " + resourcePath + ". Using fallback rocket graphic.");
+                System.err.println("Warning: Ship PNG not found at " + resourcePath + ". Using rocket emoji fallback.");
             }
         } catch (IOException e) {
             System.err.println("Error loading ship PNG: " + e.getMessage());
@@ -91,6 +92,7 @@ public class FlightMapPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
         int margin = 26;
         int gridWidth = Math.max(10, getWidth() - 2 * margin);
@@ -149,101 +151,40 @@ public class FlightMapPanel extends JPanel {
             }
         }
 
-        // Render the rocket / Kestrel-7 inside its grid cell
+        // Render ship inside its grid cell
         int shipPixelX = margin + shipX * cellW;
         int shipPixelY = margin + shipY * cellH;
-        drawRocket(g2, shipPixelX, shipPixelY, cellW, cellH);
+        drawShip(g2, shipPixelX, shipPixelY, cellW, cellH);
 
         g2.dispose();
     }
 
-    private void drawRocket(Graphics2D g2, int cellX, int cellY, int cellW, int cellH) {
-        int padX = Math.max(2, cellW / 12);
-        int padY = Math.max(2, cellH / 10);
-        int boxX = cellX + padX;
-        int boxY = cellY + padY;
-        int boxW = Math.max(12, cellW - 2 * padX);
-        int boxH = Math.max(10, cellH - 2 * padY);
-
-        // Subtle locator halo around current ship cell
-        g2.setColor(new Color(56, 189, 248, 45));
-        g2.fillRoundRect(cellX + 1, cellY + 1, cellW - 2, cellH - 2, 6, 6);
-        g2.setColor(new Color(56, 189, 248, 160));
-        g2.setStroke(new BasicStroke(1.2f));
-        g2.drawRoundRect(cellX + 1, cellY + 1, cellW - 2, cellH - 2, 6, 6);
-
+    private void drawShip(Graphics2D g2, int cellX, int cellY, int cellW, int cellH) {
         if (shipImage != null) {
+            int pad = Math.max(2, Math.min(cellW, cellH) / 10);
             double imgAspect = (double) shipImage.getWidth() / Math.max(1, shipImage.getHeight());
+            int boxW = Math.max(10, cellW - 2 * pad);
+            int boxH = Math.max(10, cellH - 2 * pad);
             int drawW = boxW;
             int drawH = (int) Math.round(drawW / imgAspect);
             if (drawH > boxH) {
                 drawH = boxH;
                 drawW = (int) Math.round(drawH * imgAspect);
             }
-            int drawX = boxX + (boxW - drawW) / 2;
-            int drawY = boxY + (boxH - drawH) / 2;
+            int drawX = cellX + (cellW - drawW) / 2;
+            int drawY = cellY + (cellH - drawH) / 2;
             g2.drawImage(shipImage, drawX, drawY, drawW, drawH, null);
             return;
         }
 
-        // Crisp horizontal rocket silhouette pointing right
-        int cx = boxX + boxW / 2;
-        int cy = boxY + boxH / 2;
-        int rocketLen = Math.max(14, Math.min(boxW - 2, (int) (boxH * 1.45)));
-        int rocketThick = Math.max(7, (int) (boxH * 0.68));
+        // Centered large rocket emoji scaled to fill the cell cleanly
+        float fontSize = Math.max(18f, Math.min(cellW, cellH) * 0.85f);
+        Font emojiFont = getFont().deriveFont(Font.PLAIN, fontSize);
+        g2.setFont(emojiFont);
+        FontMetrics fm = g2.getFontMetrics(emojiFont);
 
-        int tailX = cx - rocketLen / 2;
-        int noseX = cx + rocketLen / 2;
-        int bodyTop = cy - rocketThick / 2;
-        int bodyBottom = cy + rocketThick / 2;
-
-        // Thruster flame
-        int flameLen = Math.max(4, rocketLen / 4);
-        int[] flameX = {tailX, tailX - flameLen, tailX};
-        int[] flameY = {cy - rocketThick / 4, cy, cy + rocketThick / 4};
-        g2.setColor(new Color(251, 146, 60));
-        g2.fillPolygon(flameX, flameY, 3);
-
-        // Top and bottom fins
-        int finSpan = Math.max(4, rocketThick / 2 + 2);
-        int finWidth = Math.max(5, rocketLen / 3);
-        g2.setColor(new Color(14, 165, 233));
-        int[] topFinX = {tailX, tailX + finWidth, tailX + finWidth / 2};
-        int[] topFinY = {bodyTop - finSpan + 2, bodyTop, bodyTop};
-        g2.fillPolygon(topFinX, topFinY, 3);
-
-        int[] botFinX = {tailX, tailX + finWidth, tailX + finWidth / 2};
-        int[] botFinY = {bodyBottom + finSpan - 2, bodyBottom, bodyBottom};
-        g2.fillPolygon(botFinX, botFinY, 3);
-
-        // Rocket fuselage
-        int bodyEndX = noseX - Math.max(5, rocketLen / 3);
-        g2.setColor(new Color(241, 245, 249));
-        g2.fill(new RoundRectangle2D.Float(
-                tailX, bodyTop, Math.max(6, bodyEndX - tailX), rocketThick, rocketThick / 2f, rocketThick / 2f
-        ));
-
-        // Nose cone
-        int[] noseXPoints = {bodyEndX, noseX, bodyEndX};
-        int[] noseYPoints = {bodyTop, cy, bodyBottom};
-        g2.setColor(new Color(56, 189, 248));
-        g2.fillPolygon(noseXPoints, noseYPoints, 3);
-
-        // Cockpit porthole window
-        int winR = Math.max(3, rocketThick / 2);
-        int winX = bodyEndX - winR - 1;
-        int winY = cy - winR / 2;
-        g2.setColor(new Color(15, 23, 42));
-        g2.fillOval(winX, winY, winR, winR);
-        g2.setColor(new Color(125, 211, 252));
-        g2.drawOval(winX, winY, winR, winR);
-
-        // Outline for high contrast against space map
-        g2.setColor(Color.WHITE);
-        g2.setStroke(new BasicStroke(1.1f));
-        g2.draw(new RoundRectangle2D.Float(
-                tailX, bodyTop, Math.max(6, bodyEndX - tailX), rocketThick, rocketThick / 2f, rocketThick / 2f
-        ));
-        g2.drawPolygon(noseXPoints, noseYPoints, 3);
+        int textX = cellX + (cellW - fm.stringWidth(ROCKET_EMOJI)) / 2;
+        int textY = cellY + (cellH - fm.getHeight()) / 2 + fm.getAscent();
+        g2.drawString(ROCKET_EMOJI, textX, textY);
     }
 }

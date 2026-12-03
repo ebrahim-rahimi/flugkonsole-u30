@@ -25,6 +25,7 @@ public final class CockpitFrame extends JFrame {
     private final JPanel flightMap;
     private final JFrame reportFrame;
     private final Runnable refreshReport;
+    private final SoundEffects soundEffects = new SoundEffects();
 
     private final JLabel timeLabel = new JLabel();
     private final JLabel positionLabel = new JLabel();
@@ -44,6 +45,8 @@ public final class CockpitFrame extends JFrame {
             new Console3DButton("Restart", new Color(34, 49, 72), new Color(16, 24, 36), BORDER_SUBTLE);
     private final Console3DButton reportButton =
             new Console3DButton("Flight report", new Color(26, 44, 66), new Color(12, 22, 34), ACCENT_CYAN);
+    private final Console3DButton muteButton =
+            new Console3DButton("Sound: ON", new Color(26, 44, 66), new Color(12, 22, 34), BORDER_SUBTLE);
 
     private final Console3DButton upButton =
             new Console3DButton("Up", new Color(30, 44, 65), new Color(15, 22, 34), BORDER_SUBTLE);
@@ -60,6 +63,9 @@ public final class CockpitFrame extends JFrame {
             new Console3DButton("Dock", new Color(18, 58, 38), new Color(9, 30, 20), ACCENT_GREEN);
 
     private final Timer simulationTimer;
+
+    private MissionPort.Status previousStatus = null;
+    private int previousLogSize = -1;
 
     public CockpitFrame(
             MissionPort mission,
@@ -187,6 +193,7 @@ public final class CockpitFrame extends JFrame {
         missionControls.add(pauseButton);
         missionControls.add(restartButton);
         missionControls.add(reportButton);
+        missionControls.add(muteButton);
 
         JPanel directions = new JPanel(new GridLayout(2, 3, 6, 4));
         directions.setBackground(PANEL_DARK);
@@ -210,9 +217,10 @@ public final class CockpitFrame extends JFrame {
     }
 
     private void connectActions() {
-        startButton.addActionListener(event ->
-                perform(mission::start)
-        );
+        startButton.addActionListener(event -> {
+            soundEffects.play(SoundEffects.Effect.START);
+            perform(mission::start);
+        });
 
         pauseButton.addActionListener(event -> {
             MissionPort.Status status = mission.snapshot().status();
@@ -229,34 +237,46 @@ public final class CockpitFrame extends JFrame {
             perform(mission::reset);
         });
 
-        upButton.addActionListener(event ->
-                perform(() -> mission.move(MissionPort.Direction.UP))
-        );
+        upButton.addActionListener(event -> {
+            soundEffects.play(SoundEffects.Effect.MOVE);
+            perform(() -> mission.move(MissionPort.Direction.UP));
+        });
 
-        downButton.addActionListener(event ->
-                perform(() -> mission.move(MissionPort.Direction.DOWN))
-        );
+        downButton.addActionListener(event -> {
+            soundEffects.play(SoundEffects.Effect.MOVE);
+            perform(() -> mission.move(MissionPort.Direction.DOWN));
+        });
 
-        leftButton.addActionListener(event ->
-                perform(() -> mission.move(MissionPort.Direction.LEFT))
-        );
+        leftButton.addActionListener(event -> {
+            soundEffects.play(SoundEffects.Effect.MOVE);
+            perform(() -> mission.move(MissionPort.Direction.LEFT));
+        });
 
-        rightButton.addActionListener(event ->
-                perform(() -> mission.move(MissionPort.Direction.RIGHT))
-        );
+        rightButton.addActionListener(event -> {
+            soundEffects.play(SoundEffects.Effect.MOVE);
+            perform(() -> mission.move(MissionPort.Direction.RIGHT));
+        });
 
-        reserveButton.addActionListener(event ->
-                perform(mission::useReserve)
-        );
+        reserveButton.addActionListener(event -> {
+            soundEffects.play(SoundEffects.Effect.RESERVE);
+            perform(mission::useReserve);
+        });
 
-        dockButton.addActionListener(event ->
-                perform(mission::dock)
-        );
+        dockButton.addActionListener(event -> {
+            soundEffects.play(SoundEffects.Effect.DOCK);
+            perform(mission::dock);
+        });
 
         reportButton.addActionListener(event -> {
             refreshReport.run();
             reportFrame.setVisible(true);
             reportFrame.toFront();
+        });
+
+        muteButton.addActionListener(event -> {
+            boolean nextMuted = !soundEffects.isMuted();
+            soundEffects.setMuted(nextMuted);
+            muteButton.setText(nextMuted ? "Sound: OFF" : "Sound: ON");
         });
     }
 
@@ -292,6 +312,7 @@ public final class CockpitFrame extends JFrame {
         oxygenBar.setDisplayText(state.oxygen() + " / 100");
         oxygenBar.setAccentColor(colorForResource(state.oxygen(), ACCENT_GREEN));
 
+        int currentLogSize = state.log().size();
         String logText = String.join(
                 System.lineSeparator(),
                 state.log()
@@ -327,10 +348,35 @@ public final class CockpitFrame extends JFrame {
         reserveButton.setEnabled(running && !state.reserveUsed());
         dockButton.setEnabled(running);
 
+        playTransitionSounds(state, currentLogSize);
+
         synchronizeTimer(running);
 
         flightMap.repaint();
         refreshReport.run();
+    }
+
+    private void playTransitionSounds(MissionPort.Snapshot state, int currentLogSize) {
+        MissionPort.Status currentStatus = state.status();
+
+        if (previousStatus != null && currentStatus != previousStatus) {
+            if (currentStatus == MissionPort.Status.FAILED
+                    || currentStatus == MissionPort.Status.CONFIG_ERROR) {
+                soundEffects.play(SoundEffects.Effect.ALERT);
+            }
+        } else if (previousLogSize >= 0 && currentLogSize > previousLogSize && !state.log().isEmpty()) {
+            String latestEntry = state.log().get(state.log().size() - 1);
+            if (latestEntry.contains("WARNING")
+                    || latestEntry.contains("SOLAR_GUST")
+                    || latestEntry.contains("POWER_SURGE")
+                    || latestEntry.contains("Solar gust")
+                    || latestEntry.contains("Power surge")) {
+                soundEffects.play(SoundEffects.Effect.ALERT);
+            }
+        }
+
+        previousStatus = currentStatus;
+        previousLogSize = currentLogSize;
     }
 
     private void synchronizeTimer(boolean running) {
@@ -468,8 +514,8 @@ public final class CockpitFrame extends JFrame {
     }
 
     private static final class ConsoleMeterBar extends JComponent {
-        private int min;
-        private int max;
+        private final int min;
+        private final int max;
         private int value;
         private String displayText = "0 / 100";
         private Color accentColor;

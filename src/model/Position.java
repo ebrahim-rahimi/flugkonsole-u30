@@ -20,6 +20,7 @@ public class Position {
     }
 
     public Position translate(int dx, int dy) {
+
         return new Position(this.x + dx, this.y + dy);
     }
 

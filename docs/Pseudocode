@@ -1,0 +1,162 @@
+// Schichtregeln:
+// - model: Daten/Zustand (MissionState, Position, FlightEvent, FlightLog, LogEntry)
+// - service: Simulationslogik, Ticks, Bewegung, Reserve, Andocken, Events
+// - persistence: mission.json laden/validieren, flight-report.txt als UTF-8 exportieren
+// - ui / orbitdesk: Zustand anzeigen, Aktionen ueber MissionPort/MissionService weiterleiten
+
+
+PROZEDUR startApp():
+  VERSUCHE:
+    config <- MissionConfigLoader.loadDefault() // prueft ./config/mission.json oder /config/mission.json
+    validiere(config):
+      - startPosition und targetPosition innerhalb x: 0..9, y: 0..5
+      - initialEnergy und initialOxygen zwischen 0 und 100
+      - events darf nicht null sein; jedes Event: triggerSecond >= 1, keine doppelte triggerSecond,
+        type in {SOLAR_GUST, POWER_SURGE}, description nicht leer
+    state <- neuer MissionState(startPosition, targetPosition, initialEnergy, initialOxygen, events)
+    service <- neuer MissionService(state)
+    adapter <- neuer MissionServiceAdapter(service)
+  BEI FEHLER err:
+    zeigeEnglischeFehlermeldung(err.message)
+    adapter <- MissionServiceAdapter.configError(err.message) // Status LOCKED / CONFIG_ERROR
+
+  flightMap <- neuer FlightMapPanel()
+  cockpitScene <- neuer CockpitScene(flightMap, adapter)
+  reportFrame <- neuer ReportFrame()
+  refreshReport <- () ->:
+    snap <- adapter.snapshot()
+    flightMap.updatePositions(snap.x, snap.y, snap.targetX, snap.targetY)
+    log <- neuer FlightLog()
+    FUER JEDE zeile IN snap.log:
+      log.add(0, zeile)
+    reportFrame.updateReport(snap.status.name(), snap.seconds, "(" + snap.x + ", " + snap.y + ")",
+                             snap.energy, snap.oxygen, log)
+
+  cockpit <- neuer CockpitFrame(adapter, cockpitScene, reportFrame, refreshReport)
+  cockpit.sichtbar <- wahr
+  WENN startupError != null DANN:
+    zeigeFehlerdialog("Failed to load mission configuration:\n" + startupError)
+
+PROZEDUR startMission():
+  WENN state.status == READY ODER state.status == PAUSED DANN:
+    state.status <- RUNNING
+    protokolliere(state, "SYSTEM", "Mission started.")
+
+PROZEDUR togglePause():
+  WENN state.status == RUNNING DANN:
+    state.status <- PAUSED
+    protokolliere(state, "SYSTEM", "Mission paused.")
+  SONST WENN state.status == PAUSED DANN:
+    state.status <- RUNNING
+    protokolliere(state, "SYSTEM", "Mission resumed.")
+
+PROZEDUR resetMission():
+  WENN state.status == LOCKED DANN ZURUECK
+  state.resetToInitial() // setzt Position, Ressourcen, Zeit, Reserve und Events auf Ausgangswerte zurueck
+  protokolliere(state, "SYSTEM", "Mission reset. Ready for launch.")
+
+PROZEDUR tick():
+  WENN state.status != RUNNING DANN ZURUECK
+  state.elapsedSeconds <- state.elapsedSeconds + 1
+  state.energy <- begrenze(state.energy - 2, 0, 100)
+  state.oxygen <- begrenze(state.oxygen - 3, 0, 100)
+  WENN pruefeUndHandleAbbruch() DANN ZURUECK
+
+  EventProcessor.processDueEvents(state)
+  pruefeUndHandleAbbruch()
+
+PROZEDUR processDueEvents(state):
+  WENN state == null DANN WERFE IllegalArgumentException
+  WENN state.status != RUNNING DANN ZURUECK
+
+  FUER JEDES event IN state.scheduledEvents:
+    WENN event == null ODER event.triggered ODER event.triggerSecond > state.elapsedSeconds DANN:
+      FAHRE FORT MIT NAECHSTEM EVENT
+
+    text <- event.description ODER formatierterEventName(event.type)
+    WENN event.type == SOLAR_GUST:
+      vorher <- state.currentPosition
+      WENN vorher.y < GRID_ROWS - 1 DANN: // Rasterzeilen 0..5 -> max. y = 5
+        nachher <- vorher.translate(0, 1)
+        state.currentPosition <- nachher
+        nachricht <- text + " Result: ship drifted from " + vorher + " to " + nachher + "."
+      SONST:
+        nachricht <- text + " Result: ship remained at the lower map edge " + vorher + "."
+    SONST WENN event.type == POWER_SURGE:
+      energieVorher <- state.energy
+      state.energy <- begrenze(energieVorher - 12, 0, 100)
+      nachricht <- "WARNING: " + text + " Energy decreased by 12 (" + energieVorher + " -> " + state.energy + ")."
+    SONST:
+      WERFE IllegalStateException("Unsupported event type: " + event.type)
+
+    event.triggered <- wahr
+    state.addLogEntry(neuer LogEntry(state.elapsedSeconds, nachricht))
+
+PROZEDUR moveShip(richtung):
+  WENN richtung == null ODER state.status != RUNNING DANN LIEFERT falsch
+  naechste <- state.currentPosition.translate(richtung.dx, richtung.dy)
+  WENN NICHT imRaster(naechste) DANN:
+    protokolliere(state, "WARNING", "Move rejected: grid boundary reached.")
+    LIEFERT falsch
+  state.currentPosition <- naechste
+  state.energy <- begrenze(state.energy - 2, 0, 100)
+  protokolliere(state, "COMMAND", "Moved " + richtung.name() + " to " + naechste)
+  pruefeUndHandleAbbruch()
+  LIEFERT wahr
+
+PROZEDUR useEmergencyReserve():
+  WENN state.status != RUNNING ODER state.emergencyReserveUsed DANN LIEFERT falsch
+  state.emergencyReserveUsed <- wahr
+  state.energy <- begrenze(state.energy + 15, 0, 100)
+  state.oxygen <- begrenze(state.oxygen + 20, 0, 100)
+  protokolliere(state, "SYSTEM", "Emergency reserve used (+15 Energy, +20 Oxygen).")
+  LIEFERT wahr
+
+PROZEDUR attemptDock():
+  WENN state.status != RUNNING DANN LIEFERT falsch
+  WENN state.currentPosition.equals(state.targetPosition) DANN:
+    state.status <- DOCKED
+    protokolliere(state, "SYSTEM", "Docking successful at " + state.targetPosition + ".")
+    LIEFERT wahr
+  protokolliere(state, "WARNING", "Docking denied: Kestrel-7 is not on the docking zone.")
+  LIEFERT falsch
+
+PROZEDUR pruefeUndHandleAbbruch():
+  WENN state.energy <= 0 ODER state.oxygen <= 0 DANN:
+    state.status <- FAILED
+    WENN state.energy <= 0 UND state.oxygen <= 0 DANN:
+      protokolliere(state, "WARNING", "Mission failed: energy and oxygen depleted.")
+    SONST WENN state.energy <= 0 DANN:
+      protokolliere(state, "WARNING", "Mission failed: energy depleted.")
+    SONST:
+      protokolliere(state, "WARNING", "Mission failed: oxygen depleted.")
+    LIEFERT wahr
+  LIEFERT falsch
+
+PROZEDUR protokolliere(state, kategorie, nachricht):
+  formatiert <- WENN kategorie nicht leer DANN "[" + kategorie + "] " + nachricht SONST nachricht
+  state.addLogEntry(neuer LogEntry(state.elapsedSeconds, formatiert))
+
+PROZEDUR cockpitFrameRefreshView():
+  snap <- mission.snapshot()
+  aktualisiereAnzeigen(snap.seconds, snap.x, snap.y, snap.targetX, snap.targetY, snap.status, snap.energy, snap.oxygen)
+  aktualisiereLogTextWennGeaendert(snap.log)
+  laeuft <- (snap.status == RUNNING)
+  pausiert <- (snap.status == PAUSED)
+  setzeButtonZustaende(start: snap.status == READY, pause: laeuft ODER pausiert,
+                       pauseText: pausiert ? "Resume" : "Pause",
+                       restart: snap.status != CONFIG_ERROR,
+                       bewegungUndDock: laeuft, reserve: laeuft UND NICHT snap.reserveUsed)
+  WENN laeuft UND simulationTimer nicht laeuft DANN simulationTimer.start()
+  SONST WENN NICHT laeuft UND simulationTimer laeuft DANN simulationTimer.stop()
+  flightMap.repaint()
+  refreshReport.run()
+
+PROZEDUR exportReport():
+  ok <- exporter.exportToTxt("reports/flight-report.txt", currentStatus, currentSeconds,
+                             currentPosition, currentEnergy, currentOxygen, currentLog)
+  WENN ok DANN zeigeInfo("Report exported to reports/flight-report.txt")
+  SONST zeigeFehler("Failed to export flight report.")
+
+Ende
+

@@ -10,5 +10,6 @@
         <module name="flugkonsole-u30" />
       </profile>
     </annotationProcessing>
+    <bytecodeTargetLevel target="21" />
   </component>
 </project>

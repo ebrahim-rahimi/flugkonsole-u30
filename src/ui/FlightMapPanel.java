@@ -12,6 +12,8 @@ public class FlightMapPanel extends JPanel {
     public static final int COLS = 10; // x: 0..9
     public static final int ROWS = 6;  // y: 0..5
 
+    private static final String ROCKET_EMOJI = "\uD836\uDE80"; // 🚀
+
     private int shipX = 1;
     private int shipY = 2;
     private int dockX = 8;
@@ -29,14 +31,14 @@ public class FlightMapPanel extends JPanel {
 
     /**
      * Loads the spacecraft PNG from the classpath resources.
-     * Falls back to a geometric shape if the image cannot be loaded.
+     * Falls back to a large centered rocket emoji if the image cannot be loaded.
      */
     private void loadShipImage(String resourcePath) {
         try (InputStream is = getClass().getResourceAsStream(resourcePath)) {
             if (is != null) {
                 shipImage = ImageIO.read(is);
             } else {
-                System.err.println("Warning: Ship PNG not found at " + resourcePath + ". Using fallback graphic.");
+                System.err.println("Warning: Ship PNG not found at " + resourcePath + ". Using rocket emoji fallback.");
             }
         } catch (IOException e) {
             System.err.println("Error loading ship PNG: " + e.getMessage());
@@ -90,8 +92,9 @@ public class FlightMapPanel extends JPanel {
         Graphics2D g2 = (Graphics2D) g.create();
         g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
 
-        int margin = 30;
+        int margin = 26;
         int gridWidth = Math.max(10, getWidth() - 2 * margin);
         int gridHeight = Math.max(10, getHeight() - 2 * margin);
         int cellW = gridWidth / COLS;
@@ -106,16 +109,22 @@ public class FlightMapPanel extends JPanel {
             g2.fillRect(margin, margin, drawW, drawH);
         }
 
-        // Draw column (0..9) and row (0..5) axis labels
+        // Draw column (0..9) and row (0..5) axis labels centered using FontMetrics
         g2.setColor(new Color(200, 215, 230));
-        g2.setFont(new Font("SansSerif", Font.BOLD, 12));
+        g2.setFont(new Font("SansSerif", Font.BOLD, 11));
+        FontMetrics axisFm = g2.getFontMetrics();
+        int axisBaselineOffset = (axisFm.getAscent() - axisFm.getDescent()) / 2;
+
         for (int col = 0; col < COLS; col++) {
-            int labelX = margin + col * cellW + cellW / 2 - 4;
-            g2.drawString(String.valueOf(col), labelX, margin - 10);
+            String colText = String.valueOf(col);
+            int labelX = margin + col * cellW + (cellW - axisFm.stringWidth(colText)) / 2;
+            g2.drawString(colText, labelX, margin - 8);
         }
         for (int row = 0; row < ROWS; row++) {
-            int labelY = margin + row * cellH + cellH / 2 + 5;
-            g2.drawString(String.valueOf(row), margin - 18, labelY);
+            String rowText = String.valueOf(row);
+            int labelX = margin - 8 - axisFm.stringWidth(rowText);
+            int labelY = margin + row * cellH + cellH / 2 + axisBaselineOffset;
+            g2.drawString(rowText, labelX, labelY);
         }
 
         // Highlight the target docking zone
@@ -124,10 +133,14 @@ public class FlightMapPanel extends JPanel {
         g2.setColor(new Color(34, 197, 94, 85));
         g2.fillRect(dockPixelX, dockPixelY, cellW, cellH);
         g2.setColor(new Color(34, 197, 94));
-        g2.setStroke(new BasicStroke(2.5f));
+        g2.setStroke(new BasicStroke(2.2f));
         g2.drawRect(dockPixelX + 2, dockPixelY + 2, cellW - 4, cellH - 4);
+
         g2.setFont(new Font("SansSerif", Font.BOLD, 10));
-        g2.drawString("DOCK", dockPixelX + cellW / 2 - 15, dockPixelY + cellH - 6);
+        FontMetrics dockFm = g2.getFontMetrics();
+        String dockLabel = "DOCK";
+        int dockLabelX = dockPixelX + (cellW - dockFm.stringWidth(dockLabel)) / 2;
+        g2.drawString(dockLabel, dockLabelX, dockPixelY + cellH - 4);
 
         // Draw grid lines
         g2.setColor(new Color(120, 165, 205, 110));
@@ -138,30 +151,40 @@ public class FlightMapPanel extends JPanel {
             }
         }
 
-        // Render the Kestrel-7 PNG
+        // Render ship inside its grid cell
         int shipPixelX = margin + shipX * cellW;
         int shipPixelY = margin + shipY * cellH;
-        int pad = 8;
-
-        if (shipImage != null) {
-            g2.drawImage(shipImage, shipPixelX + pad, shipPixelY + pad, cellW - 2 * pad, cellH - 2 * pad, null);
-        } else {
-            g2.setColor(new Color(56, 189, 248));
-            int[] xPoints = {
-                    shipPixelX + pad,
-                    shipPixelX + cellW - pad,
-                    shipPixelX + pad
-            };
-            int[] yPoints = {
-                    shipPixelY + pad,
-                    shipPixelY + cellH / 2,
-                    shipPixelY + cellH - pad
-            };
-            g2.fillPolygon(xPoints, yPoints, 3);
-            g2.setColor(Color.WHITE);
-            g2.drawPolygon(xPoints, yPoints, 3);
-        }
+        drawShip(g2, shipPixelX, shipPixelY, cellW, cellH);
 
         g2.dispose();
+    }
+
+    private void drawShip(Graphics2D g2, int cellX, int cellY, int cellW, int cellH) {
+        if (shipImage != null) {
+            int pad = Math.max(2, Math.min(cellW, cellH) / 10);
+            double imgAspect = (double) shipImage.getWidth() / Math.max(1, shipImage.getHeight());
+            int boxW = Math.max(10, cellW - 2 * pad);
+            int boxH = Math.max(10, cellH - 2 * pad);
+            int drawW = boxW;
+            int drawH = (int) Math.round(drawW / imgAspect);
+            if (drawH > boxH) {
+                drawH = boxH;
+                drawW = (int) Math.round(drawH * imgAspect);
+            }
+            int drawX = cellX + (cellW - drawW) / 2;
+            int drawY = cellY + (cellH - drawH) / 2;
+            g2.drawImage(shipImage, drawX, drawY, drawW, drawH, null);
+            return;
+        }
+
+        // Centered large rocket emoji scaled to fill the cell cleanly
+        float fontSize = Math.max(18f, Math.min(cellW, cellH) * 0.85f);
+        Font emojiFont = getFont().deriveFont(Font.PLAIN, fontSize);
+        g2.setFont(emojiFont);
+        FontMetrics fm = g2.getFontMetrics(emojiFont);
+
+        int textX = cellX + (cellW - fm.stringWidth(ROCKET_EMOJI)) / 2;
+        int textY = cellY + (cellH - fm.getHeight()) / 2 + fm.getAscent();
+        g2.drawString(ROCKET_EMOJI, textX, textY);
     }
 }
